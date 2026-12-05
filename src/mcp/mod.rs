@@ -280,7 +280,7 @@ impl Mcp {
                 self.settings.require_token = true;
                 self.save_settings();
             }
-            self.tunnel = Some(tunnel::PublicTunnel::start(port));
+            self.tunnel = Some(tunnel::PublicTunnel::start(port, self.settings.token.clone()));
         }
     }
 
