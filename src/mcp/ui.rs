@@ -479,7 +479,7 @@ impl Editor {
 mod tests {
     #[test]
     fn connector_url_ends_with_the_token() {
-        assert_eq!(connector_url("https://x.loca.lt/mcp", "abc"), "https://x.loca.lt/mcp/abc");
+        assert_eq!(super::connector_url("https://x.loca.lt/mcp", "abc"), "https://x.loca.lt/mcp/abc");
     }
 
     #[test]
