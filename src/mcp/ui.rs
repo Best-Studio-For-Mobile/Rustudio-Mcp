@@ -44,6 +44,11 @@ pub struct Snippets {
     pub json_stdio: String,
 }
 
+/// The URL for a client that can't send a header: the token is its last part.
+pub fn connector_url(mcp_url: &str, token: &str) -> String {
+    format!("{}/{token}", mcp_url.trim_end_matches('/'))
+}
+
 /// The connect commands / configs for a URL and token.
 pub fn snippets(url: &str, token: Option<&str>) -> Snippets {
     let exe = exe();
@@ -309,6 +314,11 @@ impl Editor {
                 });
                 let mut preview = combined;
                 ui.add(egui::TextEdit::multiline(&mut preview).font(egui::TextStyle::Monospace).desired_rows(2).desired_width(f32::INFINITY));
+                ui.add_space(4.0);
+                ui.label(RichText::new("Claude custom connector: paste this URL and choose No sign-in. The URL holds the token, so keep it secret.").small());
+                if ui.small_button("Copy Claude connector URL").clicked() {
+                    ui.ctx().copy_text(connector_url(pub_url, tok));
+                }
             } else {
                 ui.label(RichText::new("Starts a public HTTPS URL + Bearer token so an external AI can connect directly without Termux.").small().color(crate::studio_ui::theme::current().text_dim));
             }
@@ -467,6 +477,11 @@ impl Editor {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn connector_url_ends_with_the_token() {
+        assert_eq!(connector_url("https://x.loca.lt/mcp", "abc"), "https://x.loca.lt/mcp/abc");
+    }
+
     #[test]
     fn snippets_carry_the_url_and_token() {
         let s = super::snippets("http://127.0.0.1:44755/mcp", Some("abc"));
