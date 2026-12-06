@@ -2367,7 +2367,7 @@ impl Document {
         n
     }
 
-    /// Serialises instances into clipboard bytes (binary model format).
+    /// Serialises instances into clipboard bytes.
     pub fn copy(&self, refs: &[Ref]) -> Option<Vec<u8>> {
         let top: Vec<Ref> = self
             .top_level(refs)
@@ -2377,4 +2377,8 @@ impl Document {
         if top.is_empty() {
             return None;
         }
-       
+        let mut buf = Vec::new();
+        rbx_binary::to_writer(&mut buf, &self.dom, &top).ok()?;
+        Some(buf)
+    }
+}
